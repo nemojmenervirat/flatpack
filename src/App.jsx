@@ -607,6 +607,7 @@ export default function App() {
   const [filter, setFilter] = useState('');
   const [highlight, setHighlight] = useState(null); // Set of part indices (table -> 3D)
   const [hoverIndex, setHoverIndex] = useState(null); // part index (3D -> table)
+  const [home, setHome] = useState(0); // counts Overview clicks: each one resets the 3D camera
   const [walk, setWalk] = useState('off'); // 'off' | 'arm' | 'on'
   const [walkSpawn, setWalkSpawn] = useState(null); // { pos:[x,y], yaw } or null = entrance
   const [tourOn, setTourOn] = useState(false); // scripted tour playing inside walk mode
@@ -747,6 +748,7 @@ export default function App() {
             skirting={skirting}
             onSelectPiece={setView}
             cam={walk === 'off' ? cam : 'free'}
+            home={home}
             walk={walk}
             walkSpawn={walkSpawn}
             onWalkEnter={(spawn) => {
@@ -924,15 +926,18 @@ export default function App() {
             <MenuBtn
               icon="home"
               label="Overview"
-              tip="Whole apartment in 3D"
+              tip="Whole apartment in 3D (double-click the floor to walk there)"
               className={view === 'apartment' && !materialsOpen && !cutPlanOpen && cam === 'free' && walk === 'off' ? 'active' : ''}
-              onClick={() => showApartment('free')}
+              onClick={() => {
+                showApartment('free');
+                setHome((n) => n + 1);
+              }}
             />
             <MenuBtn
               icon="plan"
               label="Floor plan"
               tip={cam === 'plan' ? 'Back to orbit view' : 'Floor plan (top-down)'}
-              className={cam === 'plan' && !materialsOpen && !cutPlanOpen ? 'active' : ''}
+              className={cam === 'plan' && walk === 'off' && view === 'apartment' && !materialsOpen && !cutPlanOpen ? 'active' : ''}
               onClick={() => showApartment(cam === 'plan' ? 'free' : 'plan')}
             />
             {tourScript && (

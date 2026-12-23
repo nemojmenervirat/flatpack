@@ -1,0 +1,13 @@
+{
+  "id": "rug-bedside",
+  "name": "Rug bedside 150x50",
+  "buildable": false,
+  "color": "#bdb3a4",
+  "parts": [
+    { "name": "rug field", "pos": [50, 50, 0], "size": [1400, 400, 10], "round": 1, "fabric": "weave" },
+    { "name": "rug border long", "pos": [0, 0, 0], "size": [1500, 50, 10], "round": 1, "fabric": "weave", "color": "#978b7a" },
+    { "name": "rug border long", "pos": [0, 450, 0], "size": [1500, 50, 10], "round": 1, "fabric": "weave", "color": "#978b7a" },
+    { "name": "rug border short", "pos": [0, 50, 0], "size": [50, 400, 10], "round": 1, "fabric": "weave", "color": "#978b7a" },
+    { "name": "rug border short", "pos": [1450, 50, 0], "size": [50, 400, 10], "round": 1, "fabric": "weave", "color": "#978b7a" }
+  ]
+}

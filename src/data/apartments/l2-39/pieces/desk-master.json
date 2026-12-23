@@ -199,7 +199,8 @@
         600,
         28
       ],
-      "color": "#b08d5f"
+      "color": "#b08d5f",
+      "grain": true
     },
     {
       "name": "desk end panel",

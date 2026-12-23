@@ -1,0 +1,9 @@
+{
+  "id": "bath-mat",
+  "name": "Bath mat 80x50",
+  "buildable": false,
+  "color": "#d6d3cb",
+  "parts": [
+    { "name": "mat", "pos": [0, 0, 0], "size": [800, 500, 10], "round": 40, "fabric": "weave" }
+  ]
+}

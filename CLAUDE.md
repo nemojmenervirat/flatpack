@@ -31,7 +31,10 @@ view is read-only.** When he asks for a new piece or a change, edit the JSON.
   notch, same format — an L-shaped worktop stays one cut part), `disc` (a cylinder
   along the thinnest axis, or `"disc": "x" | "y" | "z"` to pin it: standing jars), `soft`
   (bedding: `"pillow" | "cushion" | "roll" | "mattress" | "duvet"`, a soft body
-  filling the box; `fabric: "weave" | "quilt"` textures it). On a door
+  filling the box; `fabric: "weave" | "quilt"` textures it), `grain: true` (wood grain
+  along the longest side), and the shapes in `src/shapes.js`, all filling the part's box:
+  `loft` (tapered leg between a `bottom` and a `top` rectangle), `pad` (rounded slab:
+  seat, chair back, table top), `star` (office-chair base), `bar` (round bar handle on two posts). On a door
   leaf: `"profile": "arch"` (routed arch groove on the face) and `"handle": "knob"`
   (round knob instead of the bar handle; counted as a knob in the hardware list).
   Any front may set `"handleColor": "#hex"` for its bar or knob (default brushed grey).
@@ -42,8 +45,12 @@ view is read-only.** When he asks for a new piece or a change, edit the JSON.
 ## Files
 
 - `src/geometry.js` — AABB math, placement, clearances, fit report. Pure functions, no three.js.
+- `src/shapes.js` — meshes for the render-only shapes (`loft`, `pad`, `star`, `bar`). Pure
+  arithmetic in mm, z up, no three.js; `LocalShape` in Viewer.jsx draws them.
 - `src/cutlist.js` — cut list derivation + CSV export. Pure functions.
-- `src/Viewer.jsx` — the only file that knows three.js exists. Flat colour-per-box
+- `src/Viewer.jsx` — the only file that knows three.js exists. Lighting is `Lights()`
+  with no tone mapping (`flat`), so decors show their registry colour; floor shadows
+  are one painted quad per piece (`ContactShadow`), never shadow maps. Flat colour-per-box
   look only: a "realistic" mode (shadows, textures, path tracer) was tried and
   removed because it lagged Milan's machine — don't bring it back unasked.
 - `src/App.jsx` — layout, panels.

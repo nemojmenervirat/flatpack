@@ -1,0 +1,13 @@
+{
+  "id": "rug-hall",
+  "name": "Rug runner 300x80",
+  "buildable": false,
+  "color": "#8b867c",
+  "parts": [
+    { "name": "rug field", "pos": [60, 60, 0], "size": [2880, 680, 10], "round": 1, "fabric": "weave" },
+    { "name": "rug border long", "pos": [0, 0, 0], "size": [3000, 60, 10], "round": 1, "fabric": "weave", "color": "#66625a" },
+    { "name": "rug border long", "pos": [0, 740, 0], "size": [3000, 60, 10], "round": 1, "fabric": "weave", "color": "#66625a" },
+    { "name": "rug border short", "pos": [0, 60, 0], "size": [60, 680, 10], "round": 1, "fabric": "weave", "color": "#66625a" },
+    { "name": "rug border short", "pos": [2940, 60, 0], "size": [60, 680, 10], "round": 1, "fabric": "weave", "color": "#66625a" }
+  ]
+}

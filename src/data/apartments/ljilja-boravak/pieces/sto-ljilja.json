@@ -5,10 +5,14 @@
   "buildable": false,
   "color": "#3e3222",
   "parts": [
-    { "name": "table top", "pos": [0, 0, 722], "size": [1200, 500, 28], "round": 30, "color": "#5a452e" },
-    { "name": "table leg", "pos": [40, 40, 0], "size": [50, 50, 722] },
-    { "name": "table leg", "pos": [1110, 40, 0], "size": [50, 50, 722] },
-    { "name": "table leg", "pos": [40, 410, 0], "size": [50, 50, 722] },
-    { "name": "table leg", "pos": [1110, 410, 0], "size": [50, 50, 722] }
+    { "name": "table top", "pos": [0, 0, 722], "size": [1200, 500, 28], "pad": { "radius": 30, "edge": 6 }, "color": "#5a452e", "grain": true },
+    { "name": "table leg", "pos": [40, 40, 0], "size": [50, 50, 722], "loft": { "bottom": [0, 0, 28, 28], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table leg", "pos": [1110, 40, 0], "size": [50, 50, 722], "loft": { "bottom": [22, 0, 50, 28], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table leg", "pos": [40, 410, 0], "size": [50, 50, 722], "loft": { "bottom": [0, 22, 28, 50], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table leg", "pos": [1110, 410, 0], "size": [50, 50, 722], "loft": { "bottom": [22, 22, 50, 50], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table rail", "pos": [90, 48, 662], "size": [1020, 20, 60], "grain": true },
+    { "name": "table rail", "pos": [90, 432, 662], "size": [1020, 20, 60], "grain": true },
+    { "name": "table rail", "pos": [48, 90, 662], "size": [20, 320, 60], "grain": true },
+    { "name": "table rail", "pos": [1132, 90, 662], "size": [20, 320, 60], "grain": true }
   ]
 }

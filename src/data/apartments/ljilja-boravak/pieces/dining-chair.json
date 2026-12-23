@@ -4,11 +4,12 @@
   "buildable": false,
   "color": "#6f5a40",
   "parts": [
-    { "name": "chair leg", "pos": [30, 30, 0], "size": [35, 35, 420] },
-    { "name": "chair leg", "pos": [385, 30, 0], "size": [35, 35, 420] },
-    { "name": "chair leg", "pos": [30, 385, 0], "size": [35, 35, 420] },
-    { "name": "chair leg", "pos": [385, 385, 0], "size": [35, 35, 420] },
-    { "name": "chair seat", "pos": [25, 25, 420], "size": [400, 400, 30], "color": "#a39b88" },
-    { "name": "chair backrest", "pos": [25, 415, 450], "size": [400, 35, 480] }
+    { "name": "chair leg", "pos": [25, 25, 0], "size": [46, 46, 408], "loft": { "bottom": [0, 0, 22, 22], "top": [12, 12, 46, 46], "round": true }, "grain": true },
+    { "name": "chair leg", "pos": [379, 25, 0], "size": [46, 46, 408], "loft": { "bottom": [24, 0, 46, 22], "top": [0, 12, 34, 46], "round": true }, "grain": true },
+    { "name": "chair leg", "pos": [25, 404, 0], "size": [46, 46, 408], "loft": { "bottom": [0, 24, 22, 46], "top": [12, 0, 46, 34], "round": true }, "grain": true },
+    { "name": "chair leg", "pos": [379, 404, 0], "size": [46, 46, 408], "loft": { "bottom": [24, 24, 46, 46], "top": [0, 0, 34, 34], "round": true }, "grain": true },
+    { "name": "chair frame", "pos": [45, 45, 375], "size": [360, 385, 33], "round": 30, "grain": true },
+    { "name": "chair seat", "pos": [25, 25, 400], "size": [400, 400, 62], "pad": { "radius": 75, "edge": 26 }, "fabric": "weave", "color": "#a39b88" },
+    { "name": "chair backrest", "pos": [25, 400, 440], "size": [400, 50, 490], "pad": { "radius": 90, "edge": 11, "bend": 16, "lean": 12 }, "fabric": "weave", "color": "#a39b88" }
   ]
 }

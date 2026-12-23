@@ -1,0 +1,13 @@
+{
+  "id": "rug-room6",
+  "name": "Rug 160x120 green",
+  "buildable": false,
+  "color": "#a8b09e",
+  "parts": [
+    { "name": "rug field", "pos": [70, 70, 0], "size": [1460, 1060, 10], "round": 1, "fabric": "weave" },
+    { "name": "rug border long", "pos": [0, 0, 0], "size": [1600, 70, 10], "round": 1, "fabric": "weave", "color": "#7f8a76" },
+    { "name": "rug border long", "pos": [0, 1130, 0], "size": [1600, 70, 10], "round": 1, "fabric": "weave", "color": "#7f8a76" },
+    { "name": "rug border short", "pos": [0, 70, 0], "size": [70, 1060, 10], "round": 1, "fabric": "weave", "color": "#7f8a76" },
+    { "name": "rug border short", "pos": [1530, 70, 0], "size": [70, 1060, 10], "round": 1, "fabric": "weave", "color": "#7f8a76" }
+  ]
+}

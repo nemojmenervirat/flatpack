@@ -1,0 +1,13 @@
+{
+  "id": "rug-loggia",
+  "name": "Outdoor rug 180x80",
+  "buildable": false,
+  "color": "#8f8a7c",
+  "parts": [
+    { "name": "rug field", "pos": [60, 60, 0], "size": [1680, 680, 10], "round": 1, "fabric": "weave" },
+    { "name": "rug border long", "pos": [0, 0, 0], "size": [1800, 60, 10], "round": 1, "fabric": "weave", "color": "#6a665b" },
+    { "name": "rug border long", "pos": [0, 740, 0], "size": [1800, 60, 10], "round": 1, "fabric": "weave", "color": "#6a665b" },
+    { "name": "rug border short", "pos": [0, 60, 0], "size": [60, 680, 10], "round": 1, "fabric": "weave", "color": "#6a665b" },
+    { "name": "rug border short", "pos": [1740, 60, 0], "size": [60, 680, 10], "round": 1, "fabric": "weave", "color": "#6a665b" }
+  ]
+}

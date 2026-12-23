@@ -20,7 +20,8 @@ npm run dev
 ```
 
 Open the printed URL. You get a 3D view of the apartment (orbit with mouse, scroll to
-zoom) and a side panel with the fit report and cut list. The side panel has two parts:
+zoom to the pointer, double-click the floor to walk there; the camera does not go through
+walls, floor or furniture) and a side panel with the fit report and cut list. The side panel has two parts:
 **Materials** at the top is global (the same board registry for every flat); everything
 below it belongs to the flat picked in the dropdown — overview, floor plan, walk, tour,
 the overlay toggles and the piece list.

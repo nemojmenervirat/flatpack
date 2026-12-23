@@ -249,6 +249,26 @@
       "rot": 0
     },
     {
+      "piece": "rug-living",
+      "label": "Rug - living room",
+      "pos": [
+        2400,
+        2620,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "piece": "coffee-table",
+      "label": "Coffee table - living room",
+      "pos": [
+        4300,
+        2850,
+        10
+      ],
+      "rot": 90
+    },
+    {
       "piece": "desk-living",
       "label": "Work desk - living room",
       "pos": [
@@ -279,12 +299,22 @@
       "rot": 90
     },
     {
+      "piece": "rug-dining",
+      "label": "Rug - dining",
+      "pos": [
+        1150,
+        4320,
+        0
+      ],
+      "rot": 0
+    },
+    {
       "piece": "dining-table-200",
       "label": "Dining table",
       "pos": [
         1500,
         4650,
-        0
+        10
       ],
       "rot": 0
     },
@@ -294,7 +324,7 @@
       "pos": [
         1742,
         5150,
-        0
+        10
       ],
       "rot": 0
     },
@@ -304,7 +334,7 @@
       "pos": [
         2275,
         5150,
-        0
+        10
       ],
       "rot": 0
     },
@@ -314,7 +344,7 @@
       "pos": [
         2808,
         5150,
-        0
+        10
       ],
       "rot": 0
     },
@@ -324,7 +354,7 @@
       "pos": [
         2192,
         5050,
-        0
+        10
       ],
       "rot": 180
     },
@@ -334,7 +364,7 @@
       "pos": [
         2725,
         5050,
-        0
+        10
       ],
       "rot": 180
     },
@@ -344,7 +374,7 @@
       "pos": [
         3258,
         5050,
-        0
+        10
       ],
       "rot": 180
     },
@@ -434,6 +464,96 @@
       "pos": [
         12700,
         500,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "piece": "rug-hall",
+      "label": "Rug - hall",
+      "pos": [
+        7000,
+        5400,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "piece": "rug-room5",
+      "label": "Rug - room 5",
+      "pos": [
+        8680,
+        1950,
+        0
+      ],
+      "rot": 90
+    },
+    {
+      "piece": "rug-room6",
+      "label": "Rug - room 6",
+      "pos": [
+        9900,
+        3720,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "piece": "rug-master",
+      "label": "Rug - master",
+      "pos": [
+        14040,
+        1250,
+        0
+      ],
+      "rot": 90
+    },
+    {
+      "piece": "rug-bedside",
+      "label": "Rug bedside - master",
+      "pos": [
+        12950,
+        5560,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "piece": "bath-mat",
+      "label": "Bath mat - bath",
+      "pos": [
+        13540,
+        7760,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "piece": "bath-mat",
+      "label": "Bath mat - WC",
+      "pos": [
+        10900,
+        7800,
+        0
+      ],
+      "rot": 90
+    },
+    {
+      "piece": "rug-loggia",
+      "label": "Rug - loggia 4",
+      "pos": [
+        3700,
+        340,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "piece": "rug-loggia",
+      "label": "Rug - loggia 7",
+      "pos": [
+        9570,
+        340,
         0
       ],
       "rot": 0

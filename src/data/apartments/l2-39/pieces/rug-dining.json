@@ -1,0 +1,13 @@
+{
+  "id": "rug-dining",
+  "name": "Rug 280x180",
+  "buildable": false,
+  "color": "#8f9492",
+  "parts": [
+    { "name": "rug field", "pos": [90, 90, 0], "size": [2620, 1620, 10], "round": 1, "fabric": "weave" },
+    { "name": "rug border long", "pos": [0, 0, 0], "size": [2800, 90, 10], "round": 1, "fabric": "weave", "color": "#6b716f" },
+    { "name": "rug border long", "pos": [0, 1710, 0], "size": [2800, 90, 10], "round": 1, "fabric": "weave", "color": "#6b716f" },
+    { "name": "rug border short", "pos": [0, 90, 0], "size": [90, 1620, 10], "round": 1, "fabric": "weave", "color": "#6b716f" },
+    { "name": "rug border short", "pos": [2710, 90, 0], "size": [90, 1620, 10], "round": 1, "fabric": "weave", "color": "#6b716f" }
+  ]
+}

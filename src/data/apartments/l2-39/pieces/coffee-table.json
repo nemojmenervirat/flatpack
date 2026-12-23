@@ -1,0 +1,17 @@
+{
+  "id": "coffee-table",
+  "name": "Coffee table 120x60",
+  "buildable": false,
+  "color": "#3e3222",
+  "parts": [
+    { "name": "table top", "pos": [0, 0, 392], "size": [1200, 600, 28], "pad": { "radius": 120, "edge": 8 }, "color": "#5a452e", "grain": true },
+    { "name": "table leg", "pos": [60, 60, 0], "size": [50, 50, 392], "loft": { "bottom": [0, 0, 28, 28], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table leg", "pos": [1090, 60, 0], "size": [50, 50, 392], "loft": { "bottom": [22, 0, 50, 28], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table leg", "pos": [60, 490, 0], "size": [50, 50, 392], "loft": { "bottom": [0, 22, 28, 50], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table leg", "pos": [1090, 490, 0], "size": [50, 50, 392], "loft": { "bottom": [22, 22, 50, 50], "top": [0, 0, 50, 50], "corner": 6 }, "grain": true },
+    { "name": "table rail", "pos": [110, 68, 342], "size": [980, 20, 50], "grain": true },
+    { "name": "table rail", "pos": [110, 512, 342], "size": [980, 20, 50], "grain": true },
+    { "name": "table rail", "pos": [68, 110, 342], "size": [20, 380, 50], "grain": true },
+    { "name": "table rail", "pos": [1112, 110, 342], "size": [20, 380, 50], "grain": true }
+  ]
+}

@@ -207,25 +207,83 @@ export function walkObstacles(apartment, placed, zlo, zhi) {
 // the caller). Tries the full move, then each axis alone, so the body slides
 // along obstacles instead of sticking to them. Circle-vs-box is approximated
 // by expanding each box by the radius (square corners — fine at 200mm scale).
+// A body already inside an expanded box (the slimmer tour body squeezed through
+// a gap, then the user took over) may move out of it, never deeper in.
 export function walkMove(pos, delta, boxes, radius) {
-  const blocked = (x, y) =>
-    boxes.some(
-      (b) =>
-        x > b.min[0] - radius &&
-        x < b.max[0] + radius &&
-        y > b.min[1] - radius &&
-        y < b.max[1] + radius
-    );
-  const [x0, y0] = pos;
-  const x1 = x0 + delta[0];
-  const y1 = y0 + delta[1];
-  // already inside an expanded box (the slimmer tour body squeezed through a
-  // gap, then the user took over): let it walk out instead of pinning it
-  if (blocked(x0, y0)) return [x1, y1];
-  if (!blocked(x1, y1)) return [x1, y1];
-  if (!blocked(x1, y0)) return [x1, y0];
-  if (!blocked(x0, y1)) return [x0, y1];
-  return [x0, y0];
+  return slide(pos, delta, boxes, radius);
+}
+
+// One collision step for a point body of any dimension: the full move, else
+// the axes one after the other, keeping those that are free.
+function slide(from, delta, boxes, radius) {
+  // how deep p sits inside a box grown by radius (<= 0: outside)
+  const depth = (b, p) => Math.min(...p.map((v, a) => Math.min(v - b.min[a], b.max[a] - v) + radius));
+  const to = from.map((v, a) => v + delta[a]);
+  const near = boxes.filter((b) => from.every((v, a) => Math.max(v, to[a]) > b.min[a] - radius && Math.min(v, to[a]) < b.max[a] + radius));
+  const start = near.map((b) => Math.max(0, depth(b, from)));
+  const free = (p) => near.every((b, i) => depth(b, p) <= start[i] + 1e-6);
+  if (free(to)) return to;
+  let p = [...from];
+  for (let a = 0; a < from.length; a++) {
+    const q = [...p];
+    q[a] = to[a];
+    if (free(q)) p = q;
+  }
+  return p;
+}
+
+// Everything the overview camera must not enter: walls, windows and furniture.
+// Doorways stay open, so it can go from room to room.
+export function cameraObstacles(apartment, placed) {
+  return [
+    ...apartment.walls.map((w) => aabbOf(w.pos, w.size)),
+    ...(apartment.openings || []).filter((o) => o.type === 'window' || o.style === 'entrance').map((o) => aabbOf(o.pos, o.size)),
+    ...placed.flatMap((p) => p.partBoxes),
+  ];
+}
+
+// Moves the camera (mm, z up) toward `to` in short steps, so a fast zoom cannot
+// jump over a thin wall; it slides along what it meets and stays above minZ.
+export function cameraMove(from, to, boxes, radius, minZ) {
+  const goal = [to[0], to[1], Math.max(to[2], minZ)];
+  const lo = goal.map((v, a) => Math.min(v, from[a]) - radius);
+  const hi = goal.map((v, a) => Math.max(v, from[a]) + radius);
+  const near = boxes.filter((b) => [0, 1, 2].every((a) => b.max[a] > lo[a] && b.min[a] < hi[a]));
+  if (!near.length) return goal;
+  const n = Math.max(1, Math.ceil(Math.hypot(...goal.map((v, a) => v - from[a])) / (radius * 0.8)));
+  const step = goal.map((v, a) => (v - from[a]) / n);
+  let p = from;
+  for (let i = 0; i < n; i++) p = slide(p, step, near, radius);
+  return p;
+}
+
+// The doors (doorGeometry records) a walker at pos heading along delta is about
+// to go through, within reach mm.
+export function doorsAhead(pos, delta, doors, reach) {
+  const len = Math.hypot(...delta);
+  if (!len) return [];
+  return doors.filter(({ box }) => {
+    for (let d = 0; d <= reach; d += 50) {
+      const [x, y] = [pos[0] + (delta[0] / len) * d, pos[1] + (delta[1] / len) * d];
+      if (x > box.min[0] && x < box.max[0] && y > box.min[1] && y < box.max[1]) return true;
+    }
+    return false;
+  });
+}
+
+// Where to look when dropped at pos: straight on if there is room ahead, else
+// the most open of the eight directions. Heading = [-sin yaw, cos yaw].
+export function openYaw(pos, yaw, boxes, enough = 2000) {
+  const clear = (a) => {
+    for (let d = 100; d <= 8000; d += 100) {
+      const [x, y] = [pos[0] - Math.sin(a) * d, pos[1] + Math.cos(a) * d];
+      if (boxes.some((b) => x > b.min[0] && x < b.max[0] && y > b.min[1] && y < b.max[1])) return d;
+    }
+    return 8000;
+  };
+  if (clear(yaw) >= enough) return yaw;
+  const all = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => yaw + (i * Math.PI) / 4);
+  return all.reduce((best, a) => (clear(a) > clear(best) ? a : best));
 }
 
 export function overlaps(a, b) {
@@ -233,6 +291,9 @@ export function overlaps(a, b) {
     (i) => a.min[i] < b.max[i] - EPS && b.min[i] < a.max[i] - EPS
   );
 }
+
+// A rug: you stand on it and doors pass over it, so it is floor, not furniture.
+export const liesFlat = (placed) => placed.bbox.max[2] < 30;
 
 // Full fit report for a scene: resolved placements + list of issues.
 // collision = two solid things intersect. warning = something sits inside
@@ -296,7 +357,7 @@ export function fitReport(scene, piecesById, apartment) {
     }
     for (const c of a.clearances) {
       for (const b of placed) {
-        if (b !== a && hitsParts(c.box, b)) {
+        if (b !== a && !liesFlat(b) && hitsParts(c.box, b)) {
           issues.push({
             level: 'warning',
             text: `${b.name} blocks ${a.name}'s ${c.side} clearance`,

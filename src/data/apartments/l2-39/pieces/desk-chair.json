@@ -4,9 +4,13 @@
   "buildable": false,
   "color": "#4a4f57",
   "parts": [
-    { "name": "chair base", "pos": [50, 50, 0], "size": [400, 400, 40], "color": "#33383e" },
-    { "name": "chair stem", "pos": [210, 210, 40], "size": [80, 80, 400], "color": "#33383e" },
-    { "name": "chair seat", "pos": [25, 25, 440], "size": [450, 450, 60], "color": "#5a6068" },
-    { "name": "chair backrest", "pos": [50, 415, 500], "size": [400, 70, 500], "color": "#5a6068" }
+    { "name": "chair base", "pos": [25, 25, 0], "size": [450, 450, 95], "star": true, "color": "#33383e" },
+    { "name": "chair stem", "pos": [224, 224, 95], "size": [52, 52, 215], "disc": "z", "color": "#33383e" },
+    { "name": "chair piston", "pos": [235, 235, 310], "size": [30, 30, 100], "disc": "z", "color": "#a9adb2", "metal": true },
+    { "name": "chair tilt box", "pos": [160, 150, 408], "size": [180, 220, 34], "color": "#33383e" },
+    { "name": "chair spine", "pos": [215, 360, 412], "size": [70, 110, 24], "color": "#33383e" },
+    { "name": "chair spine", "pos": [215, 440, 412], "size": [70, 35, 300], "loft": { "bottom": [0, 10, 70, 35], "top": [10, 8, 60, 30], "corner": 6 }, "color": "#33383e" },
+    { "name": "chair seat", "pos": [25, 25, 435], "size": [450, 450, 72], "pad": { "radius": 110, "edge": 32 }, "fabric": "weave", "color": "#5a6068" },
+    { "name": "chair backrest", "pos": [45, 400, 560], "size": [410, 85, 440], "pad": { "radius": 110, "edge": 18, "bend": 28, "lean": 18 }, "fabric": "weave", "color": "#5a6068" }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "id": "rug-room5",
+  "name": "Rug 230x160 blue",
+  "buildable": false,
+  "color": "#9aa8b0",
+  "parts": [
+    { "name": "rug field", "pos": [90, 90, 0], "size": [2120, 1420, 10], "round": 1, "fabric": "weave" },
+    { "name": "rug border long", "pos": [0, 0, 0], "size": [2300, 90, 10], "round": 1, "fabric": "weave", "color": "#74838c" },
+    { "name": "rug border long", "pos": [0, 1510, 0], "size": [2300, 90, 10], "round": 1, "fabric": "weave", "color": "#74838c" },
+    { "name": "rug border short", "pos": [0, 90, 0], "size": [90, 1420, 10], "round": 1, "fabric": "weave", "color": "#74838c" },
+    { "name": "rug border short", "pos": [2210, 90, 0], "size": [90, 1420, 10], "round": 1, "fabric": "weave", "color": "#74838c" }
+  ]
+}
