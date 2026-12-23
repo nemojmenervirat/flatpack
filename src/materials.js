@@ -10,7 +10,7 @@
 // Resolution order for a part is explicit colour, then the part's material,
 // then the piece's material, then the piece colour. Pure — no DOM, no three.js.
 
-import registry from './data/materials.json';
+import registry from './data/materials.json' with { type: 'json' };
 
 export const materials = registry.materials;
 export const materialsMeta = {
@@ -85,6 +85,21 @@ export function partColor(part, piece, fallback = '#c9a36b') {
     piece?.color ||
     fallback
   );
+}
+
+// The sheet a decor is sold as, [length, width] in mm; worktops come as 4100 mm
+// lengths in fixed depths (the narrowest that takes the part). The price list
+// gives most decors a format, the rest are the ordinary 2800 x 2070 board.
+export const WORKTOP_LENGTH = 4100;
+export function boardFormat(id, worktopDepth = null) {
+  const mat = findMaterial(id);
+  if (worktopDepth != null) {
+    const depths = Object.keys(mat?.worktop || {}).map((k) => Number(k.split('x')[0]));
+    const fits = depths.filter((d) => d >= worktopDepth).sort((a, b) => a - b);
+    return [WORKTOP_LENGTH, fits[0] ?? 600];
+  }
+  const [l, w] = String(mat?.format || '').split('x').map((v) => Number(v.trim()) || 0);
+  return [l || 2800, w || 2070];
 }
 
 // Cheapest listed thickness price, used to sort and to show "from X KM/m²".

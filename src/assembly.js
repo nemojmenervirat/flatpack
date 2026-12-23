@@ -292,11 +292,13 @@ export function stepInstructions(step, parts, dirs) {
   }
   const out = [...hardware.values()];
   if (step.handles) {
-    // one bar handle per door leaf, drawer front and flap, as the viewer draws them
-    const n = parts.filter(
-      (p) => (p.name.startsWith('door') && !p.name.startsWith('door bin')) || p.name.startsWith('drawer front') || (p.name.startsWith('flap') && !p.appliance)
-    ).length;
+    // one bar handle per door leaf, drawer front and flap, as the viewer draws
+    // them; a door leaf with "handle": "knob" takes a knob instead
+    const isLeaf = (p) => p.name.startsWith('door') && !p.name.startsWith('door bin');
+    const knobs = parts.filter((p) => isLeaf(p) && p.handle === 'knob').length;
+    const n = parts.filter((p) => isLeaf(p) || p.name.startsWith('drawer front') || (p.name.startsWith('flap') && !p.appliance)).length - knobs;
     if (n) out.push({ name: 'handle', from: 'from the front', drill: false, qty: n });
+    if (knobs) out.push({ name: 'knob', from: 'from the front', drill: false, qty: knobs });
   }
   return { boards: [...boards.values()], hardware: out };
 }

@@ -6,6 +6,7 @@ import { aabbOf, pieceLocalBBox, walkMove, walkObstacles, frontFrame } from './g
 import { TOUR, createTour, tickTour, endTour, resolveTarget, doorGeometry, entranceSpawn } from './tour.js';
 import { partColor } from './materials.js';
 import { bandedFaces } from './cutlist.js';
+import { hingesPerDoor } from './hardware.js';
 
 // Glow added to a part while it is hovered in the 3D view or in the parts
 // table. Warm and bright enough to read on white boards under full light.
@@ -220,6 +221,14 @@ function makeTileTexture() {
   tex.colorSpace = SRGBColorSpace;
   tex.anisotropy = 8;
   return tex;
+}
+
+// The procedural maps are 2048² canvases, so each is painted once, the first
+// time a flat needs it, and kept: the viewer remounts on every trip to a piece.
+const textureCache = new Map();
+function cachedTexture(kind, make) {
+  if (!textureCache.has(kind)) textureCache.set(kind, make());
+  return textureCache.get(kind);
 }
 
 // One floor zone; texture:"wood" gets the plank map, texture:"tile" the
@@ -1399,7 +1408,7 @@ function Door({ part, attachments = [], color, bbox, hovered, openable, showHand
   // side's inner face sits 15 in from the hinge edge (3 reveal + 18 board),
   // so the plate is at 15..19 and the arm at 19..31.
   const hingeSets = useMemo(() => {
-    const n = h < 900 ? 2 : h < 1600 ? 3 : h < 2100 ? 4 : 5;
+    const n = hingesPerDoor(h);
     const d = hingeLeft ? 1 : -1; // direction toward the free edge
     const ax = (x0, wx) => (d > 0 ? x0 : -x0 - wx); // box from x0, wx wide, mirrored for a right hinge
     return Array.from({ length: n }, (_, i) => {
@@ -2171,9 +2180,15 @@ function WalkControls({ spawn, entrance, boxes, glideRef, dragRef, onExit, tour,
     const keyup = (e) => {
       keys.current[e.key.toLowerCase()] = false;
     };
+    // switching windows with a key held down never delivers its keyup
+    const blur = () => {
+      keys.current = {};
+      drag = null;
+    };
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('blur', blur);
     el.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('keydown', keydown);
     window.addEventListener('keyup', keyup);
@@ -2181,6 +2196,7 @@ function WalkControls({ spawn, entrance, boxes, glideRef, dragRef, onExit, tour,
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('blur', blur);
       el.removeEventListener('wheel', wheel);
       window.removeEventListener('keydown', keydown);
       window.removeEventListener('keyup', keyup);
@@ -2336,9 +2352,10 @@ export default function Viewer({
   showElectricity = false, // the electrical plan as symbols: lights, switches, sockets…
 }) {
   const openingColor = { door: '#7fd17f', window: '#7fb8ff' };
-  const woodTex = useMemo(() => makeWoodTexture(), []);
-  const tileTex = useMemo(() => makeTileTexture(), []);
-  const wallTileTex = useMemo(() => makeWallTileTexture(), []);
+  const floorUses = (kind) => (apartment.floors || []).some((f) => f.texture === kind);
+  const woodTex = floorUses('wood') ? cachedTexture('wood', makeWoodTexture) : null;
+  const tileTex = floorUses('tile') ? cachedTexture('tile', makeTileTexture) : null;
+  const wallTileTex = apartment.wallTiles?.length ? cachedTexture('wallTile', makeWallTileTexture) : null;
   const walking = walk === 'on';
 
   // Everything solid at body height blocks walking: walls (lintels sit above

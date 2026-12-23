@@ -59,13 +59,14 @@ export default function CutPlanPanel({ apartment }) {
   const [loose, setLoose] = useState(() => saved.loose || '');
   const [material, setMaterial] = useState(() => saved.material || 'W960 SM');
   const [thickness, setThickness] = useState(() => saved.thickness || 18);
-  const [boardL, setBoardL] = useState(() => saved.boardL || 2800);
-  const [boardW, setBoardW] = useState(() => saved.boardW || 2070);
+  // blank = each decor's own sheet format; a typed size applies to everything
+  const [boardL, setBoardL] = useState(() => saved.sheetL || '');
+  const [boardW, setBoardW] = useState(() => saved.sheetW || '');
   const [kerf, setKerf] = useState(() => saved.kerf ?? 4);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     try {
-      localStorage.setItem(lsKey(id), JSON.stringify({ ids, loose, material, thickness, boardL, boardW, kerf }));
+      localStorage.setItem(lsKey(id), JSON.stringify({ ids, loose, material, thickness, sheetL: boardL, sheetW: boardW, kerf }));
     } catch {
       /* private mode */
     }
@@ -78,7 +79,7 @@ export default function CutPlanPanel({ apartment }) {
     [ids, piecesById, looseParts, material, thickness],
   );
   const groups = useMemo(
-    () => planBoards(rows, { length: Number(boardL) || 2800, width: Number(boardW) || 2070, kerf: Number(kerf) || 0 }),
+    () => planBoards(rows, { length: Number(boardL), width: Number(boardW), kerf: Number(kerf) || 0 }),
     [rows, boardL, boardW, kerf],
   );
   const copyCsv = () => {
@@ -100,10 +101,10 @@ export default function CutPlanPanel({ apartment }) {
           ))}
           {!buildable.length && <span className="muted-inline">no buildable pieces in this flat</span>}
         </div>
-        <label>
+        <label title="Blank: each decor's own format from the price list. Type a size to force it for everything.">
           board
-          <input type="number" value={boardL} onChange={(e) => setBoardL(e.target.value)} /> ×
-          <input type="number" value={boardW} onChange={(e) => setBoardW(e.target.value)} />
+          <input type="number" placeholder="auto" value={boardL} onChange={(e) => setBoardL(e.target.value)} /> ×
+          <input type="number" placeholder="auto" value={boardW} onChange={(e) => setBoardW(e.target.value)} />
         </label>
         <label>
           kerf <input type="number" value={kerf} onChange={(e) => setKerf(e.target.value)} />

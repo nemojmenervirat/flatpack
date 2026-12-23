@@ -507,7 +507,9 @@ function PiecePanel({ piece, piecesById, hoverIndex, onHoverRow, assembly, asmSt
                       ? { name: r.material, sub: r.worktop, qty: `${r.meters.toFixed(2)} m`, unit: r.perM, cost: r.cost }
                       : {
                           name: r.material || r.part,
-                          sub: r.material ? `${r.thickness} mm` : `${r.thickness} mm · ${r.reason}`,
+                          sub:
+                            (r.material ? `${r.thickness} mm` : `${r.thickness} mm · ${r.reason}`) +
+                            (r.tooBig ? ` · ⚠ ${r.tooBig} part${r.tooBig > 1 ? 's' : ''} too big for the board, not in the price` : ''),
                           qty:
                             r.count != null
                               ? `${r.count} × ${r.unit === 'board' ? `board ${r.format[0]} × ${r.format[1]}` : '½ board'} · ${r.m2.toFixed(2)} m² net`
@@ -803,7 +805,13 @@ export default function App() {
                 <button disabled={asmStep >= asmCount - 1} onClick={() => { setAsmPlay(false); gotoStep(asmStep + 1); }}>
                   ▶
                 </button>
-                <button className={asmPlay ? 'on' : ''} onClick={() => setAsmPlay((v) => !v)}>
+                <button
+                  className={asmPlay ? 'on' : ''}
+                  onClick={() => {
+                    if (!asmPlay && asmStep >= asmCount - 1) gotoStep(0); // at the end: play again from the start
+                    setAsmPlay((v) => !v);
+                  }}
+                >
                   {asmPlay ? 'pause' : 'play'}
                 </button>
                 <button onClick={() => { setAsmPlay(false); gotoStep(null); }}>exit</button>
@@ -936,6 +944,7 @@ export default function App() {
                 onClick={() => {
                   if (tourOn) return setTourOn(false);
                   setMaterialsOpen(false);
+                  setCutPlanOpen(false);
                   setView('apartment');
                   setWalkSpawn(null);
                   setWalk('on');
@@ -951,6 +960,7 @@ export default function App() {
               className={showPieces ? 'toggle on' : 'toggle'}
               onClick={() => {
                 setMaterialsOpen(false);
+                setCutPlanOpen(false);
                 setShowPieces((v) => !v);
               }}
             />
@@ -961,6 +971,7 @@ export default function App() {
               className={showElectricity ? 'toggle on' : 'toggle'}
               onClick={() => {
                 setMaterialsOpen(false);
+                setCutPlanOpen(false);
                 setShowElectricity((v) => !v);
               }}
             />
@@ -971,6 +982,7 @@ export default function App() {
               className={showClearances ? 'toggle on' : 'toggle'}
               onClick={() => {
                 setMaterialsOpen(false);
+                setCutPlanOpen(false);
                 setShowClearances((v) => !v);
               }}
             />
@@ -981,6 +993,7 @@ export default function App() {
               className={showAreas ? 'toggle on' : 'toggle'}
               onClick={() => {
                 setMaterialsOpen(false);
+                setCutPlanOpen(false);
                 setShowAreas((v) => !v);
               }}
             />

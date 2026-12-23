@@ -23,6 +23,8 @@ view is read-only.** When he asks for a new piece or a change, edit the JSON.
   its swing with `"hinge": "left" | "right"` (seen from the front). A drawer front may
   also set `"face"`; its box parts are grouped by the front's width/height span and must
   sit behind it (`drawerGroups()` in Viewer.jsx), and it slides out along that face.
+  **Carcass parts of such a run (sides, bottom, top, shelves, rails, fillers, worktop)
+  need the same `"face"`**: `banding()` uses it to pick the edge that gets the tape.
 - Part thickness = smallest dimension; the other two are the cut size (`cutlist.js`).
 - Render-only footprint sugar on a part (geometry.js still sees the plain box): `round`
   (corner radii), `cutout` (a hole, piece-local `[x0,y0,x1,y1]`), `notch` (an edge
@@ -74,6 +76,9 @@ view is read-only.** When he asks for a new piece or a change, edit the JSON.
   not) plus loose parts typed in ("3x546x480") as one cut list, nested on boards per
   material (`nesting.js`), drawn board by board. `scripts/cut-plan.mjs` is the same from the
   shell (`--part`), writing a CSV and an SVG per board.
+- `scripts/check-pieces.mjs` — audit of every piece: collisions, parts too big for their
+  decor's board, overlapping boards, unknown materials, odd front gaps. Run it (or
+  `npm run check` for all audits) after editing any piece or scene.
 - `scripts/parse-cjenovnik.mjs` — price-list PDF → raw table (word coordinates, not
   `pdftotext -layout`, which drops cells).
 - `scripts/lib/apartments.mjs` — node twin of the registry for scripts and ad-hoc

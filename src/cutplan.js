@@ -4,6 +4,7 @@
 
 import { cutList } from './cutlist.js';
 import { nestHalfBoards } from './nesting.js';
+import { findMaterial, boardFormat } from './materials.js';
 
 export const LOOSE_PIECE = 'Loose parts (paper)';
 
@@ -53,19 +54,28 @@ export function planRows(pieceIds, piecesById, loose = [], looseOpts = {}) {
   return [...rows, ...looseRows(loose, looseOpts)];
 }
 
-// Group the rows by material + thickness and nest each group on boards.
-export function planBoards(rows, { length = 2800, width = 2070, kerf = 4 } = {}) {
+// Group the rows by material + thickness and nest each group on boards. Each
+// decor goes on its own sheet (boardFormat(): MDF fronts come 1220 wide,
+// worktops as 4100 lengths) unless a length or width is given, which then holds
+// for everything. Worktops are a group of their own, one per depth, and are not
+// trimmed: they come finished to depth. A decor named by its short code and by
+// its full id ("W960 SM", "W960 SM · Klasična bijela") is one group.
+export function planBoards(rows, { length = null, width = null, kerf = 4 } = {}) {
+  const forced = length || width ? [length || 2800, width || 2070] : null;
   const groups = new Map();
   for (const r of rows) {
-    const key = `${r.material || '?'} ${r.thickness} mm`;
-    if (!groups.has(key)) groups.set(key, { key, material: r.material || '?', thickness: r.thickness, rows: [] });
+    const material = findMaterial(r.material)?.id || r.material || '?';
+    const worktop = !forced && r.part.startsWith('worktop');
+    const board = forced || boardFormat(material, worktop ? r.width : null);
+    const key = `${material} ${r.thickness} mm${worktop ? ` worktop ${board[1]}` : ''}`;
+    if (!groups.has(key)) groups.set(key, { key, material, thickness: r.thickness, board, worktop, rows: [] });
     groups.get(key).rows.push(r);
   }
   return [...groups.values()].map((g) => {
-    const nest = nestHalfBoards(g.rows.map((r) => ({ L: r.length, W: r.width, qty: r.qty })), { length, width, kerf });
+    const nest = nestHalfBoards(g.rows.map((r) => ({ L: r.length, W: r.width, qty: r.qty })), { length: g.board[0], width: g.board[1], kerf, ...(g.worktop ? { trim: 0 } : {}) });
     const net = g.rows.reduce((a, r) => a + (r.length * r.width * r.qty) / 1e6, 0);
     const count = g.rows.reduce((a, r) => a + r.qty, 0);
-    return { ...g, nest, net, count, board: [length, width], kerf };
+    return { ...g, nest, net, count, kerf };
   });
 }
 

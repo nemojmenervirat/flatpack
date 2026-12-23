@@ -1,6 +1,6 @@
 // Node-side twin of src/apartments.js: list the apartments under
-// src/data/apartments and load one the way the app does (every piece its
-// scene places comes from the flat's own pieces/). Piece files are named by id.
+// src/data/apartments and load one the way the app does (every piece in the
+// flat's own pieces/, placed or not). Piece files are named by id.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -21,11 +21,14 @@ export async function loadApartment(id) {
   const rooms = existsSync(join(dir, 'rooms.json')) ? json(join(dir, 'rooms.json')).rooms : [];
   const scene = json(join(dir, 'scene.json'));
   const piecesById = {};
-  for (const pid of new Set(scene.placements.map((p) => p.piece))) {
-    const file = join(dir, 'pieces', pid + '.json');
-    if (!existsSync(file)) throw new Error(`${id}: scene places unknown piece ${pid}`);
-    piecesById[pid] = json(file);
+  const pieces = join(dir, 'pieces');
+  for (const f of existsSync(pieces) ? readdirSync(pieces).filter((f) => f.endsWith('.json')) : []) {
+    const piece = json(join(pieces, f));
+    if (piece.id + '.json' !== f) throw new Error(`${id}: pieces/${f} has id "${piece.id}" - file name and id must match`);
+    piecesById[piece.id] = piece;
   }
+  for (const pl of scene.placements)
+    if (!piecesById[pl.piece]) throw new Error(`${id}: scene places unknown piece ${pl.piece}`);
   const tourPath = join(dir, 'tour.js');
   const tour = existsSync(tourPath) ? (await import(pathToFileURL(tourPath).href)).tour : null;
   return { id, dir, apartment, rooms, scene, piecesById, tour };

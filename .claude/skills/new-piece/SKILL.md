@@ -55,7 +55,8 @@ placement in that flat's `scene.json`, verification via `geometry.js`. Nothing i
   or flap there sets `"face": "+x" | "-x" | "+y"` and is then thin along the other
   axis; `frontFrame()` in `geometry.js` handles it for the Viewer and the hinge count.
   `"hinge": "left" | "right"` (seen from the front) pins a door's swing when the
-  bbox-center rule would pick wrong (wide merged pieces). Drawers/pullouts are −y only.
+  bbox-center rule would pick wrong (wide merged pieces). Drawer fronts take `face` too.
+  Give the run's carcass parts the same `face`, or the wrong edge gets banded.
 - **Clearance for an L.** Bbox-side clearances (`front`/`back`/…) span the whole bbox
   side, which is wrong for an L-piece; use explicit local boxes instead:
   `"clearance": { "zones": [{ "name", "pos", "size" }] }`.
@@ -108,25 +109,10 @@ Recipe: write down the target world min/max, pick rot from the fronts row, read 
 
 ## Verify command
 
-Run from the repo root with the flat's id (the piece must already be placed in its
-`scene.json`). Must print `issues: none` and `internal part overlaps: 0`.
+Run from the repo root with the flat's id. Must report `0 errors`; read the warnings.
 
 ```bash
-node --input-type=module -e "
-import { fitReport, aabbOf, overlaps } from './src/geometry.js';
-import { loadApartment } from './scripts/lib/apartments.mjs';
-const { apartment, scene, piecesById } = await loadApartment('l2-39');
-const r = fitReport(scene, piecesById, apartment);
-console.log('issues:', r.issues.length ? r.issues : 'none');
-for (const [id, piece] of Object.entries(piecesById)) {
-  const boxes = (piece.parts||[]).map(p => aabbOf(p.pos, p.size));
-  let bad = 0;
-  for (let i=0;i<boxes.length;i++) for (let k=i+1;k<boxes.length;k++)
-    if (overlaps(boxes[i], boxes[k])) { bad++; console.log('OVERLAP in', id, piece.parts[i].name, 'vs', piece.parts[k].name); }
-  if (bad) console.log(id, 'internal part overlaps:', bad);
-}
-console.log('internal part overlaps checked for all pieces');
-"
+node scripts/check-pieces.mjs l2-39
 ```
 
 ## Room naming

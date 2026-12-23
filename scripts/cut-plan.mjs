@@ -8,7 +8,8 @@
 //   --part N x L x W        N of them (e.g. --part 3x546x480)
 //   --t <mm>                thickness of the loose parts (default 18)
 //   --material <id>         material of the loose parts (default "W960 SM")
-//   --board L x W           sheet size (default 2800x2070, the Elgrad board)
+//   --board L x W           one sheet size for everything (default: each decor's own
+//                           format from the price list, worktops as 4100 lengths)
 //   --kerf <mm>             saw kerf (default 4)
 //   --out <dir>             where the CSV and the layout SVGs go (default cut-plan/)
 //
@@ -30,7 +31,7 @@ const die = (msg) => {
 
 // ---- args
 const argv = process.argv.slice(2);
-const opts = { parts: [], t: 18, material: 'W960 SM', board: [2800, 2070], kerf: 4, out: 'cut-plan' };
+const opts = { parts: [], t: 18, material: 'W960 SM', board: null, kerf: 4, out: 'cut-plan' };
 const ids = [];
 let flat = null;
 for (let i = 0; i < argv.length; i++) {
@@ -77,10 +78,10 @@ for (const r of rows) {
 }
 
 // ---- nesting per material + thickness
-const [BL, BW] = opts.board;
-const groups = planBoards(rows, { length: BL, width: BW, kerf: opts.kerf });
+const groups = planBoards(rows, { length: opts.board?.[0], width: opts.board?.[1], kerf: opts.kerf });
 console.log('');
 for (const g of groups) {
+  const [BL, BW] = g.board;
   console.log(`${g.key}: ${g.count} parts, ${g.net.toFixed(2)} m² net -> ${g.nest.count} board${g.nest.count === 1 ? '' : 's'} ${BL} x ${BW}` + (g.nest.tooBig.length ? `, ${g.nest.tooBig.length} too big for the board!` : ''));
   for (const [i, b] of g.nest.boards.entries()) {
     const used = b.strips.reduce((a, s) => a + s.width * s.used, 0) / 1e6;
@@ -96,6 +97,7 @@ console.log(`\nwrote ${csvPath}`);
 
 const safe = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
 for (const g of groups) {
+  const [BL, BW] = g.board;
   g.nest.boards.forEach((b, bi) => {
     const S = 0.25;
     const w = BL * S;

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "node scripts/check-pieces.mjs && node scripts/check-areas.mjs && node scripts/check-tour.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

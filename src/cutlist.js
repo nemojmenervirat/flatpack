@@ -12,12 +12,15 @@
 //    are authored in piece-local space with the front at -y, so that edge runs
 //    along x for a horizontal board (thin along z: tops, bottoms, shelves),
 //    along z for an upright one (thin along x: sides, partitions), and is the
-//    longer of the two for a strip thin along y (filler).
+//    longer of the two for a strip thin along y (filler). In a run facing
+//    another way (an L-shaped kitchen) the carcass parts carry the same "face"
+//    as their fronts, and x and y swap roles for "+x" / "-x".
 // Result, in the shop's notation: L = how many of the two length edges are
 // banded, W = how many of the two width edges (0, 1 or 2), where length is the
 // longer cut dimension; tape = the band thickness in mm ("band" on the part,
 // else on the piece, else null = unspecified); length = tape for one part in
 // mm, only used later for the cost estimate. edges keeps the rule name.
+const isSideways = (part) => part.face === '+x' || part.face === '-x';
 export function banding(part, piece) {
   const [sx, sy, sz] = part.size;
   const T = Math.min(sx, sy, sz);
@@ -30,15 +33,17 @@ export function banding(part, piece) {
     return { edges: 'all', L: 2, W: 2, tape, length: 2 * (L + W) };
   if (n.startsWith('drawer box')) return { edges: 'front', L: 1, W: 0, tape, length: L }; // the box's top edge
   if (n.startsWith('end panel')) return { edges: 'front+ends', L: 1, W: 2, tape, length: L + 2 * W };
-  const front = T === sz ? sx : T === sx ? sz : Math.max(sx, sz);
+  const across = isSideways(part) ? sy : sx; // along the run's front
+  const front = T === sz ? across : T === across ? sz : Math.max(across, sz);
   return front === L ? { edges: 'front', L: 1, W: 0, tape, length: L } : { edges: 'front', L: 0, W: 1, tape, length: W };
 }
 
 // Raw HDF for backs and drawer bottoms (3-6 mm): the price list has no decor
-// row for it, so a thin board without a decor is exported under this name
-// (the price estimate charges it a flat rate under the same label).
+// row for it, so a thin board without a decor of its own is exported under this
+// name (the price estimate charges it a flat rate under the same label). The
+// piece's material is its 18 mm carcass board and says nothing about the backs.
 export const RAW_HDF = 'HDF (raw)';
-export const isRawHdf = (part, piece) => !part.material && !piece?.material && Math.min(...part.size) <= 6;
+export const isRawHdf = (part) => !part.material && Math.min(...part.size) <= 6;
 
 export function cutList(scene, piecesById) {
   const rows = new Map();
@@ -49,7 +54,7 @@ export function cutList(scene, piecesById) {
       if (p.appliance || p.hardware) continue; // bought appliances / hardware (runners, hinges)
 
       const dims = [...p.size].sort((a, b) => b - a); // [L, W, T]
-      const material = p.material || piece.material || (isRawHdf(p, piece) ? RAW_HDF : '');
+      const material = p.material || (isRawHdf(p) ? RAW_HDF : piece.material || '');
       const band = banding(p, piece);
       // one row per name + size (+ material, banding): parts meant to share
       // a line share a name in the JSON
@@ -103,7 +108,8 @@ export function bandedFaces(part) {
   if (b.edges === 'none') return { narrow, banded: [] };
   if (b.edges === 'all') return { narrow, banded: narrow };
   if (n.startsWith('drawer box')) return { narrow, banded: ['+z'] };
-  if (n.startsWith('end panel')) return { narrow, banded: ['-y', '-z', '+z'] };
-  if (thin !== 'y') return { narrow, banded: ['-y'] };
+  const face = part.face || '-y';
+  if (n.startsWith('end panel')) return { narrow, banded: [face, '-z', '+z'] };
+  if (thin !== face[1]) return { narrow, banded: [face] };
   return { narrow, banded: [part.pos[2] > 1000 ? '-z' : '+z'] };
 }

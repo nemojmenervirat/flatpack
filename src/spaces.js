@@ -16,6 +16,7 @@
 // compartments.
 import { aabbOf, overlaps } from './geometry.js';
 
+const EPS = 0.5; // mm, same as geometry.js overlaps()
 const MIN = 60; // mm: anything thinner on some axis is a gap, not a space
 
 const isFront = (p) => /^(door|drawer front|flap|pullout)/.test(p.name);
@@ -36,22 +37,33 @@ function edgesOf(boxes, axis) {
 
 const blocked = (box, boards) => boards.some((b) => overlaps(box, b));
 
-// Grow the cell along one axis in one direction, slab by slab, while the slab
-// (cell cross-section on the other axes) is free of boards. Returns the new
-// edge and whether a board (rather than the grid end) stopped the growth.
-function grow(cell, axis, dir, edges, boards) {
-  const box = { min: [...cell.min], max: [...cell.max] };
-  let idx = dir < 0 ? edges.indexOf(cell.min[axis]) : edges.indexOf(cell.max[axis]);
+// Which grid cells hold a board, worked out once per piece: a cell is taken when
+// it overlaps the board on all three axes, and each axis can be asked alone.
+// Testing every slab against every board instead froze the kitchen for seconds.
+function occupancy(boards, axes) {
+  const [nx, ny, nz] = axes.map((e) => Math.max(0, e.length - 1));
+  const taken = new Uint8Array(nx * ny * nz);
+  const at = (i, j, k) => (i * ny + j) * nz + k;
+  for (const b of boards) {
+    const [is, js, ks] = axes.map((edges, a) => {
+      const hits = [];
+      for (let n = 0; n + 1 < edges.length; n++) if (edges[n] < b.max[a] - EPS && b.min[a] < edges[n + 1] - EPS) hits.push(n);
+      return hits;
+    });
+    for (const i of is) for (const j of js) for (const k of ks) taken[at(i, j, k)] = 1;
+  }
+  return (i, j, k) => taken[at(i, j, k)] === 1;
+}
+
+// Grow the cell [i, j, k] along one axis in one direction, cell by cell, until
+// the next one is taken. Returns the new edge and whether a board (rather than
+// the grid end) stopped the growth.
+function grow(cell, axis, dir, edges, taken) {
+  const at = [...cell];
   while (true) {
-    const next = dir < 0 ? idx - 1 : idx + 1;
-    if (next < 0 || next >= edges.length) return { edge: dir < 0 ? box.min[axis] : box.max[axis], closed: false };
-    const slab = { min: [...cell.min], max: [...cell.max] };
-    slab.min[axis] = Math.min(edges[idx], edges[next]);
-    slab.max[axis] = Math.max(edges[idx], edges[next]);
-    if (blocked(slab, boards)) return { edge: dir < 0 ? box.min[axis] : box.max[axis], closed: true };
-    if (dir < 0) box.min[axis] = edges[next];
-    else box.max[axis] = edges[next];
-    idx = next;
+    at[axis] += dir;
+    const end = at[axis] < 0 || at[axis] >= edges.length - 1;
+    if (end || taken(...at)) return { edge: edges[dir < 0 ? at[axis] + 1 : at[axis]], closed: !end };
   }
 }
 
@@ -60,19 +72,20 @@ function openBoxes(boards, frontPlane) {
   const xs = edgesOf(boards, 0);
   const ys = edgesOf(boards, 1);
   const zs = edgesOf(boards, 2);
+  const axes = [xs, ys, zs];
+  const taken = occupancy(boards, axes);
   const seen = new Set();
   const out = [];
   for (let i = 0; i + 1 < xs.length; i++)
     for (let j = 0; j + 1 < ys.length; j++)
       for (let k = 0; k + 1 < zs.length; k++) {
-        const cell = { min: [xs[i], ys[j], zs[k]], max: [xs[i + 1], ys[j + 1], zs[k + 1]] };
-        if (blocked(cell, boards)) continue;
+        if (taken(i, j, k)) continue;
+        const cell = [i, j, k];
         const box = { min: [0, 0, 0], max: [0, 0, 0] };
         let closed = true;
         for (const axis of [0, 1, 2]) {
-          const edges = [xs, ys, zs][axis];
-          const lo = grow(cell, axis, -1, edges, boards);
-          const hi = grow(cell, axis, +1, edges, boards);
+          const lo = grow(cell, axis, -1, axes[axis], taken);
+          const hi = grow(cell, axis, +1, axes[axis], taken);
           box.min[axis] = lo.edge;
           box.max[axis] = hi.edge;
           // every side but the front (-y) must be a board
@@ -85,10 +98,10 @@ function openBoxes(boards, frontPlane) {
         if (box.min[1] >= box.max[1]) continue;
         const size = [0, 1, 2].map((a) => box.max[a] - box.min[a]);
         if (size.some((v) => v < MIN)) continue;
-        if (blocked(box, boards)) continue; // grew through a set-back shelf: not a real compartment
         const key = box.min.join(',') + '/' + box.max.join(',');
         if (seen.has(key)) continue;
         seen.add(key);
+        if (blocked(box, boards)) continue; // grew through a set-back shelf: not a real compartment
         out.push({ pos: box.min, size });
       }
   return out;

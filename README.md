@@ -97,12 +97,14 @@ The app computes:
   on the piece's local origin. Everything stays axis-aligned, which keeps all fit
   math exact and simple.
 - A piece's "front" (doors, drawer fronts) faces **−y** in its local coordinates.
+  In a run that faces another way (the kitchen's west run) both the fronts and the
+  carcass parts carry `"face": "+x"` — on a carcass part it says which edge is banded.
 - `clearance` on a piece declares free space it needs: `{ "front": 600 }` means
   600 mm in front must stay empty (door swing, drawer pull, walking space).
 
 ## Kitchen build rules
 
-`src/data/kitchen.json` is drawn the way an iverica (18 mm melamine chipboard) kitchen
+`src/data/apartments/l2-39/pieces/kitchen.json` is drawn the way an iverica (18 mm melamine chipboard) kitchen
 is actually built, so the cut list can go straight to the board shop:
 
 - **Separate cabinets**, each with its own two sides; runs are never one long carcass.
@@ -168,6 +170,14 @@ node scripts/check-tour.mjs l2-39           # one flat: stuck steps, selectors t
 node scripts/check-tour.mjs l2-39 --trace   # position after every step
 node scripts/check-tour.mjs l2-39 --dump    # placed pieces and doors, for picking waypoints
 node scripts/check-areas.mjs [l2-39]        # audit rooms.json against the walls
+```
+
+## Checking the data
+
+```
+npm run check                               # all three audits, every flat
+node scripts/check-pieces.mjs [l2-39]       # collisions, parts too big for their board,
+                                            # overlapping boards, unknown materials, odd front gaps
 ```
 
 ## Materials

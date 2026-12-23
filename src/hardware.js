@@ -7,9 +7,9 @@
 
 import { pieceLocalBBox, frontFrame } from './geometry.js';
 import { banding, RAW_HDF } from './cutlist.js';
-import { findMaterial, cuttingRate, tapeSpec, bandingRate } from './materials.js';
+import { findMaterial, boardFormat, cuttingRate, tapeSpec, bandingRate } from './materials.js';
 import { nestHalfBoards } from './nesting.js';
-import hardwareCatalogue from './data/hardware.json';
+import hardwareCatalogue from './data/hardware.json' with { type: 'json' };
 
 // Bought hardware by part name: the real product and its price per piece.
 export const hardwareItem = (name) => hardwareCatalogue.items[name] || null;
@@ -51,7 +51,7 @@ export function partRows(piece) {
 }
 
 // Cabinet hinge count per door grows with door height.
-const hingesPerDoor = (h) => (h <= 900 ? 2 : h <= 1600 ? 3 : h <= 2100 ? 4 : 5);
+export const hingesPerDoor = (h) => (h <= 900 ? 2 : h <= 1600 ? 3 : h <= 2100 ? 4 : 5);
 
 // Hardware needed to build the piece, derived from the parts:
 //  - hinges: per door group (width x height), hinge side matching the viewer's
@@ -293,9 +293,8 @@ export function priceEstimate(piece) {
     }
     const matId = rawHdf ? HDF_ID : mat.id;
     const key = `${matId}|${T}`;
-    const [fL, fW] = String(mat?.format || '2800 x 2070').split('x').map((v) => Number(v.trim()) || 0);
     const row =
-      boards.get(key) || { material: matId, thickness: T, m2: 0, perM2, format: [fL || 2800, fW || 2070], unit: mat?.unit === 'half' ? 'half' : 'board', parts: [] };
+      boards.get(key) || { material: matId, thickness: T, m2: 0, perM2, format: boardFormat(rawHdf ? null : mat.id), unit: mat?.unit === 'half' ? 'half' : 'board', parts: [] };
     row.m2 += (L * W) / 1e6;
     row.parts.push({ L, W });
     boards.set(key, row);
